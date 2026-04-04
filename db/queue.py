@@ -60,6 +60,8 @@ class TaskQueue:
             row = conn.execute(
                 "SELECT retries FROM tasks WHERE id=?", (task_id,)
             ).fetchone()
+            if row is None:
+                return
             retries = row[0] + 1
             if retries >= MAX_RETRIES:
                 conn.execute("UPDATE tasks SET status='failed' WHERE id=?", (task_id,))
