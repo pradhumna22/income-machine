@@ -1,0 +1,4 @@
+.env
+content/
+venv/
+__pycache__/
