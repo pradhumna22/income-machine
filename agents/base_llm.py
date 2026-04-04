@@ -37,6 +37,6 @@ class LLMRouter:
         try:
             response = ollama.generate(model=OLLAMA_MODEL, prompt=prompt)
             return response["response"].strip()
-        except Exception:
+        except Exception as primary_err:
             response = ollama.generate(model=OLLAMA_FALLBACK, prompt=prompt)
             return response["response"].strip()
