@@ -1,4 +1,15 @@
 .env
-content/
+content/*
+!content/.gitkeep
 venv/
 __pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+.pytest_cache/
+db/*.db
+db/*.sqlite
+*.log
+.DS_Store
+supervisord.pid
