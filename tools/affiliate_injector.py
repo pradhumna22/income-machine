@@ -8,6 +8,9 @@ DEFAULT_LINKS = os.path.join(os.path.dirname(__file__), "..", "config", "affilia
 class AffiliateInjector:
     def __init__(self, links_path: str = None):
         path = links_path or DEFAULT_LINKS
+        if not os.path.exists(path):
+            self.links = {}
+            return
         with open(path) as f:
             self.links = json.load(f)
 

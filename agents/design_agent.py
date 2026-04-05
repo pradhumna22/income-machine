@@ -31,14 +31,25 @@ class DesignAgent:
             try:
                 img_prompt = self.llm.generate(
                     PROMPT_TEMPLATE.format(idea=idea), mode="short")
-                urls = self.leonardo.generate(img_prompt, num_images=1)
-                if not urls:
-                    continue
-                img_path = os.path.join(out_dir, f"{idea[:20].replace(' ','_')}.png")
-                self.leonardo.download(urls[0], img_path)
+                try:
+                    urls = self.leonardo.generate(img_prompt, num_images=1)
+                    if not urls:
+                        continue
+                    img_path = os.path.join(out_dir, f"{idea[:20].replace(' ','_')}.png")
+                    self.leonardo.download(urls[0], img_path)
+                except Exception as e:
+                    print(f"Leonardo failed for '{idea}': {e} — using placeholder")
+                    img_path = os.path.join(out_dir, f"{idea[:20].replace(' ','_')}.png")
+                    self.leonardo.generate_placeholder(idea, img_path)
                 raw = self.llm.generate(META_PROMPT.format(idea=idea), mode="short")
-                raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
-                meta = json.loads(raw)
+                import re
+                raw = re.sub(r'^```json?\s*', '', raw.strip())
+                raw = re.sub(r'```\s*$', '', raw).strip()
+                try:
+                    meta = json.loads(raw)
+                except json.JSONDecodeError as e:
+                    print(f"DesignAgent: invalid JSON for '{idea}', skipping. Raw: {raw[:100]}")
+                    continue
                 rb = self.uploader.upload_redbubble(
                     img_path, meta["title"], meta["description"], meta["tags"])
                 tp = self.uploader.upload_teepublic(
@@ -47,4 +58,5 @@ class DesignAgent:
                     uploaded += 1
             except Exception as e:
                 print(f"Design agent error for '{idea}': {e}")
+        self.uploader.close()
         return uploaded

@@ -28,7 +28,7 @@ class NewsletterAgent:
         )
         content_html = self.llm.generate(
             DIGEST_PROMPT.format(blurbs=blurbs_text),
-            mode="short"
+            mode="longform"
         )
         subject = f"This Week in AI & Finance — {week_dates[0]} to {week_dates[-1]}"
         return self.beehiiv.create_post(

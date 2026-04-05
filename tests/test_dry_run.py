@@ -4,6 +4,8 @@ Dry-run test: runs the full pipeline with real LLM calls but mocked publishers.
 Run this once after all API keys are set to verify everything works end-to-end.
 Requires: Ollama running, .env populated with at least GEMINI_API_KEY.
 """
+import pytest
+pytestmark = pytest.mark.integration
 import os, json
 from unittest.mock import MagicMock, patch
 from datetime import date

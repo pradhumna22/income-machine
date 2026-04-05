@@ -1,6 +1,7 @@
 # agents/trend_agent.py
 import os
 import json
+import re
 import feedparser
 from pytrends.request import TrendReq
 from agents.base_llm import LLMRouter
@@ -36,8 +37,12 @@ class TrendAgent:
         prompt = PROMPT_TEMPLATE.format(signals=signals)
         raw = self.llm.generate(prompt, mode="short")
         # Strip markdown code fences if present
-        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
-        result = json.loads(raw)
+        raw = re.sub(r'^```json?\s*', '', raw.strip())
+        raw = re.sub(r'```\s*$', '', raw).strip()
+        try:
+            result = json.loads(raw)
+        except json.JSONDecodeError as e:
+            raise RuntimeError(f"TrendAgent: LLM returned invalid JSON: {e}\nRaw: {raw[:200]}")
         out_dir = os.path.join(self.content_dir, date)
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "trend.json"), "w") as f:

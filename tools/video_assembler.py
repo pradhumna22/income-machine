@@ -9,16 +9,19 @@ class VideoAssembler:
         if not clip_paths:
             raise ValueError("No clips provided")
 
-        # Build concat filter for video clips
         inputs = [ffmpeg.input(c) for c in clip_paths]
-        video = ffmpeg.concat(*[i.video for i in inputs], v=1, a=0)
+        # Concat video streams only (no audio from clips)
+        concat_parts = []
+        for i in inputs:
+            concat_parts.extend([i.video])
+        video = ffmpeg.concat(*concat_parts, v=1, a=0)
         audio = ffmpeg.input(audio_path).audio
 
         (
             ffmpeg
             .output(video, audio, output_path,
                     vcodec="libx264", acodec="aac",
-                    shortest=None, **{"map": "0:v:0"})
+                    shortest=1)
             .overwrite_output()
             .run(quiet=True)
         )

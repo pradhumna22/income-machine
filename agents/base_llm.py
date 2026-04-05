@@ -38,5 +38,11 @@ class LLMRouter:
             response = ollama.generate(model=OLLAMA_MODEL, prompt=prompt)
             return response["response"].strip()
         except Exception as primary_err:
-            response = ollama.generate(model=OLLAMA_FALLBACK, prompt=prompt)
-            return response["response"].strip()
+            try:
+                response = ollama.generate(model=OLLAMA_FALLBACK, prompt=prompt)
+                return response["response"].strip()
+            except Exception as fallback_err:
+                raise RuntimeError(
+                    f"Both Ollama models failed. Primary ({OLLAMA_MODEL}): {primary_err}. "
+                    f"Fallback ({OLLAMA_FALLBACK}): {fallback_err}"
+                ) from fallback_err

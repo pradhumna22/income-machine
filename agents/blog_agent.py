@@ -27,13 +27,20 @@ class BlogAgent:
         title_match = re.search(r'^#\s+(.+)', article_md, re.MULTILINE)
         title = title_match.group(1) if title_match else trend.get("blog_angle", trend["topic"])
 
-        # Inject affiliate links
-        article_with_links = self.injector.inject(article_md)
+        # Convert markdown first, then inject affiliate links into HTML
+        import markdown as md_lib
+        article_html = md_lib.markdown(article_md, extensions=["extra"])
+        article_with_links = self.injector.inject(article_html)
 
         # Generate SEO metadata
         raw = self.llm.generate(META_PROMPT.format(title=title), mode="short")
-        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
-        meta = json.loads(raw)
+        import re
+        raw = re.sub(r'^```json?\s*', '', raw.strip())
+        raw = re.sub(r'```\s*$', '', raw).strip()
+        try:
+            meta = json.loads(raw)
+        except json.JSONDecodeError as e:
+            raise RuntimeError(f"BlogAgent: LLM returned invalid JSON: {e}\nRaw: {raw[:200]}")
 
         # Publish
         return self.wp.create_post(

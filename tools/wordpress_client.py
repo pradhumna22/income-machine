@@ -16,7 +16,9 @@ class WordPressClient:
     def create_post(self, title: str, content: str, slug: str,
                     meta_description: str = "") -> int:
         """Creates a published post. Returns post ID."""
-        html = markdown.markdown(content, extensions=["extra"])
+        # Content may already be HTML (from blog_agent) or markdown — handle both
+        import re
+        html = content if bool(re.search(r'<[a-z][\s\S]*>', content)) else markdown.markdown(content, extensions=["extra"])
         resp = requests.post(
             f"{self.base_url}/wp-json/wp/v2/posts",
             auth=self.auth,

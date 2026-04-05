@@ -22,7 +22,7 @@ class BeehiivClient:
         body = {
             "subject": subject,
             "content": {"html": content_html},
-            "status": "draft" if not scheduled_at else "scheduled",
+            "status": "confirmed" if not scheduled_at else "scheduled",
         }
         if scheduled_at:
             body["scheduled_at"] = scheduled_at

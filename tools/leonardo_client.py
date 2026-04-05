@@ -52,3 +52,25 @@ class LeonardoClient:
         resp.raise_for_status()
         with open(out_path, "wb") as f:
             f.write(resp.content)
+
+    def generate_placeholder(self, text: str, out_path: str):
+        """Generates a simple placeholder image when Leonardo credits are exhausted."""
+        from PIL import Image, ImageDraw, ImageFont
+        img = Image.new("RGB", (1024, 1024), color=(30, 30, 60))
+        draw = ImageDraw.Draw(img)
+        # Wrap text
+        words = text[:80].split()
+        lines, line = [], []
+        for w in words:
+            if len(" ".join(line + [w])) < 30:
+                line.append(w)
+            else:
+                lines.append(" ".join(line))
+                line = [w]
+        if line:
+            lines.append(" ".join(line))
+        y = 450
+        for ln in lines:
+            draw.text((512, y), ln, fill="white", anchor="mm")
+            y += 60
+        img.save(out_path)

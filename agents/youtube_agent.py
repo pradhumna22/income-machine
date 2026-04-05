@@ -20,8 +20,9 @@ class YouTubeAgent:
         self.assembler = VideoAssembler()
         try:
             self.youtube = YouTubeClient()
-        except Exception:
-            self.youtube = None  # Will be replaced in tests or by Manager Agent
+        except Exception as e:
+            self.youtube = None
+            self._youtube_init_error = str(e)
 
     def run(self, date: str, trend: dict) -> str:
         """Returns YouTube video ID."""
@@ -48,10 +49,20 @@ class YouTubeAgent:
                                keywords=", ".join(trend.get("keywords", []))),
             mode="short"
         )
-        raw = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
-        meta = json.loads(raw)
+        import re
+        raw = re.sub(r'^```json?\s*', '', raw.strip())
+        raw = re.sub(r'```\s*$', '', raw).strip()
+        try:
+            meta = json.loads(raw)
+        except json.JSONDecodeError as e:
+            raise RuntimeError(f"YouTubeAgent: LLM returned invalid JSON: {e}\nRaw: {raw[:200]}")
 
         # Upload
+        if self.youtube is None:
+            raise RuntimeError(
+                f"YouTubeClient not initialised (missing/expired OAuth credentials): "
+                f"{getattr(self, '_youtube_init_error', 'unknown error')}"
+            )
         return self.youtube.upload(
             video_path=video_path,
             title=meta["title"],
