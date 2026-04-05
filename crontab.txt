@@ -1,0 +1,9 @@
+# income-machine cron schedule (UTC times)
+# Daily pipeline at 6AM UTC
+0 6 * * * cd /home/ubuntu/income-machine && /home/ubuntu/income-machine/venv/bin/python main.py daily >> /home/ubuntu/income-machine/logs/daily.log 2>&1
+
+# Weekly newsletter every Sunday at 8AM UTC
+0 8 * * 0 cd /home/ubuntu/income-machine && /home/ubuntu/income-machine/venv/bin/python main.py newsletter >> /home/ubuntu/income-machine/logs/newsletter.log 2>&1
+
+# Heartbeat watchdog every 6 hours
+0 */6 * * * /home/ubuntu/income-machine/scripts/watchdog.sh
